@@ -1,27 +1,20 @@
 package com.example.calculator
 
-import android.view.RoundedCorner
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.calculator.ui.theme.*
-import androidx.compose.runtime.*
-import kotlin.text.toDoubleOrNull
 
 sealed class CalcItem {
     data class Text(val value: String) : CalcItem()
     data class Icon(val resId: Int, val description: String) : CalcItem()
 }
-
 
 @Composable
 fun BasicView(contentPadding: PaddingValues) {
@@ -34,96 +27,85 @@ fun BasicView(contentPadding: PaddingValues) {
 
         var textDisplay by remember { mutableStateOf("0") }
         var nr1 by remember { mutableStateOf(0F) }
-        var nr2 by remember { mutableStateOf(0F) }
         var currentOperator by remember { mutableStateOf("") }
 
-        fun calculate(){
+        fun calculate() {
             val val1 = nr1.toDouble()
-            val val2 = nr2.toDouble()
+            val val2 = textDisplay.toDoubleOrNull() ?: 0.0
 
             val calculatedValue = when (currentOperator) {
                 "Addition" -> val1 + val2
                 "Subtraction" -> val1 - val2
                 "Multiply" -> val1 * val2
-                "Divide" -> if (val2 != 0.0) val1 / val2
-                else -> 0.0
+                "Divide" -> if (val2 != 0.0) val1 / val2 else 0.0
+                else -> val2
             }
 
-            textDisplay = calculatedValue.toString()
+            textDisplay = if (calculatedValue % 1 == 0.0) {
+                calculatedValue.toLong().toString()
+            } else {
+                calculatedValue.toString()
+            }
+
+            currentOperator = ""
             nr1 = 0F
-            nr2 = 0F
         }
 
-        fun onNumberClick(number: String){
-            if (textDisplay == "0"){
+        fun onNumberClick(number: String) {
+            if (textDisplay == "0") {
                 textDisplay = number
             } else {
                 textDisplay += number
             }
         }
 
-
         // textDisplay FIELD
         Row(
             modifier = Modifier
-                .padding(bottom = 16.dp)
                 .fillMaxWidth()
                 .padding(bottom = 32.dp, top = 32.dp, start = 16.dp, end = 16.dp),
             horizontalArrangement = Arrangement.End
         ) {
             Text(
-                text = textDisplay.toString(),
+                text = textDisplay,
                 style = MaterialTheme.typography.displaySmall,
             )
         }
 
-
-        // OPERATIONS
-        Row(modifier = Modifier
-            .fillMaxWidth()
-            .weight(1F)) {
-
+        // MAIN BUTTONS CONTAINER
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1F)
+        ) {
             // LEFT SIDE
-            Column(modifier = Modifier
-                .weight(3F)
-                .fillMaxHeight()) {
-
+            Column(
+                modifier = Modifier
+                    .weight(3F)
+                    .fillMaxHeight()
+            ) {
                 val leftRows = listOf(
                     listOf(
                         CalcItem.Text("C"),
                         CalcItem.Icon(R.drawable.tabler_backspace, "Backspace"),
                         CalcItem.Icon(R.drawable.tabler_divide, "Divide")
                     ),
-
-                    listOf(
-                        CalcItem.Text("7"),
-                        CalcItem.Text("8"),
-                        CalcItem.Text("9"),
-                    ),
-
-                    listOf(
-                        CalcItem.Text("4"),
-                        CalcItem.Text("5"),
-                        CalcItem.Text("6"),
-                    ),
-
-                    listOf(
-                        CalcItem.Text("1"),
-                        CalcItem.Text("2"),
-                        CalcItem.Text("3"),
-                    ),
-
+                    listOf(CalcItem.Text("7"), CalcItem.Text("8"), CalcItem.Text("9")),
+                    listOf(CalcItem.Text("4"), CalcItem.Text("5"), CalcItem.Text("6")),
+                    listOf(CalcItem.Text("1"), CalcItem.Text("2"), CalcItem.Text("3")),
                     listOf(
                         CalcItem.Icon(R.drawable.tabler_device_mobile_rotated, "Rotate"),
                         CalcItem.Text("0"),
-                        CalcItem.Text("."),
+                        CalcItem.Text(".")
                     )
                 )
 
                 leftRows.forEach { rowItems ->
-                    Row(modifier = Modifier
-                        .weight(1F)
-                        .fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .weight(1F)
+                            .fillMaxWidth()
+                    ) {
                         rowItems.forEach { item ->
                             val bgColor = when {
                                 item is CalcItem.Icon && item.description == "Rotate" -> MaterialTheme.colorScheme.tertiary
@@ -140,22 +122,30 @@ fun BasicView(contentPadding: PaddingValues) {
                                 containerColor = bgColor,
                                 contentColor = textColor,
                                 onClick = {
-                                    if (item is CalcItem.Text){
-                                        onNumberClick(item.value)
-                                    } else if (item is CalcItem.Text && item.value == "C"){
-                                        textDisplay = ""
-                                    } else if (item is CalcItem.Icon && item.description == "Backspace"){
-                                        textDisplay = textDisplay.dropLast(1)
-                                    } else if (item is CalcItem.Icon && item.description == "Divide"){
-                                        textDisplay = "/"
-                                        currentOperator = "Divide"
-
-                                    } else if (item is CalcItem.Icon && item.description == "Rotate"){
-                                        
-                                    } else if (item is CalcItem.Text && item.value == "."){
-                                        
-                                    } else{
-                                        textDisplay += item.value
+                                    when (item) {
+                                        is CalcItem.Text -> {
+                                            when (item.value) {
+                                                "C" -> {
+                                                    textDisplay = "0"
+                                                    nr1 = 0F
+                                                    currentOperator = ""
+                                                }
+                                                "." -> if (!textDisplay.contains(".")) textDisplay += "."
+                                                else -> onNumberClick(item.value)
+                                            }
+                                        }
+                                        is CalcItem.Icon -> {
+                                            when (item.description) {
+                                                "Backspace" -> {
+                                                    textDisplay = if (textDisplay.length > 1) textDisplay.dropLast(1) else "0"
+                                                }
+                                                "Divide" -> {
+                                                    nr1 = textDisplay.toFloatOrNull() ?: 0F
+                                                    currentOperator = "Divide"
+                                                    textDisplay = "0"
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             )
@@ -177,14 +167,9 @@ fun BasicView(contentPadding: PaddingValues) {
                     CalcItem.Icon(R.drawable.tabler_equal, "Equal") to 2f
                 )
 
-
                 rightItems.forEach { (item, weight) ->
-                    val bgColor = when (item) {
-                        is CalcItem.Icon -> MaterialTheme.colorScheme.primary
-                        else -> MaterialTheme.colorScheme.tertiary
-                    }
-
-                    val textColor = if (bgColor == MaterialTheme.colorScheme.primary) Color.White else Color.Black
+                    val bgColor = MaterialTheme.colorScheme.primary
+                    val textColor = Color.White
 
                     CustomBtn(
                         item = item,
@@ -193,17 +178,23 @@ fun BasicView(contentPadding: PaddingValues) {
                             .fillMaxWidth(),
                         containerColor = bgColor,
                         contentColor = textColor,
-                        onClick = { }
+                        onClick = {
+                            if (item is CalcItem.Icon) {
+                                when (item.description) {
+                                    "Equal" -> calculate()
+                                    else -> {
+                                        nr1 = textDisplay.toFloatOrNull() ?: 0F
+                                        currentOperator = item.description
+                                        textDisplay = "0"
+                                    }
+                                }
+                            }
+                        }
                     )
-
                 }
-
-
             }
         }
-
     }
-
 }
 
 @Composable
@@ -233,7 +224,6 @@ fun CustomBtn(
                     style = MaterialTheme.typography.displayMedium
                 )
             }
-
             is CalcItem.Icon -> {
                 Icon(
                     painter = androidx.compose.ui.res.painterResource(id = item.resId),
@@ -244,6 +234,3 @@ fun CustomBtn(
         }
     }
 }
-
-
-
