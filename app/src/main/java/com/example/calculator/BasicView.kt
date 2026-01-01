@@ -28,6 +28,7 @@ fun BasicView(contentPadding: PaddingValues) {
         var textDisplay by remember { mutableStateOf("0") }
         var nr1 by remember { mutableStateOf(0F) }
         var currentOperator by remember { mutableStateOf("") }
+        var shouldResetScreen by remember { mutableStateOf(false) }
 
         fun calculate() {
             val val1 = nr1.toDouble()
@@ -49,11 +50,13 @@ fun BasicView(contentPadding: PaddingValues) {
 
             currentOperator = ""
             nr1 = 0F
+            shouldResetScreen = true
         }
 
         fun onNumberClick(number: String) {
-            if (textDisplay == "0") {
+            if (shouldResetScreen || textDisplay == "0") {
                 textDisplay = number
+                shouldResetScreen = false
             } else {
                 textDisplay += number
             }
