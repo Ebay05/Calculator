@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="com_google_android_gms_fonts_certs">
+        <item>@array/com_google_android_gms_fonts_certs_dev</item>
+        <item>@array/com_google_android_gms_fonts_certs_prod</item>
+    </array>
+
+    <string-array name="com_google_android_gms_fonts_certs_dev">
+        <item>
+            MIIEqDCCA5CgAwIBAgIJAN5oov9SgUbdMA0GCSqGSIb3DQEBBBUAMIGUMQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEQMA4GA1UEChMHR29vZ2xlMRAwDgYDVQQLEwdhbmRyb2lkMRAwDgYDVQQDEwdhbmRyb2lkMC4XDTE1MDgyNDExNTUxMloXDTQzMDExMTExNTUxMlowgzEUMBIGA1UE
+        </item>
+    </string-array>
+
+    <string-array name="com_google_android_gms_fonts_certs_prod">
+        <item>
+            MIIEqDCCA5CgAwIBAgIJAN5oov9SgUbdMA0GCSqGSIb3DQEBBBUAMIGUMQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEQMA4GA1UEChMHR29vZ2xlMRAwDgYDVQQLEwdhbmRyb2lkMRAwDgYDVQQDEwdhbmRyb2lkMC4XDTE1MDgyNDExNTUxMloXDTQzMDExMTExNTUxMlowgzEUMBIGA1UE
+        </item>
+    </string-array>
+</resources>
