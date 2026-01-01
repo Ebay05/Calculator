@@ -117,7 +117,7 @@ fun BasicView(contentPadding: PaddingValues) {
                                 else -> MaterialTheme.colorScheme.tertiary
                             }
 
-                            val textColor = if (bgColor == MaterialTheme.colorScheme.primary) Color.White else Color.Black
+                            val textColor = if (bgColor == MaterialTheme.colorScheme.primary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onTertiary
 
                             CustomBtn(
                                 modifier = Modifier.weight(1F),
