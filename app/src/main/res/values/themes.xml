@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!--  Splash Screen  -->
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#FF673AB7</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/calculator_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.Calculator</item>
+    </style>
+
 
     <style name="Theme.Calculator" parent="android:Theme.Material.Light.NoActionBar" />
 </resources>
+

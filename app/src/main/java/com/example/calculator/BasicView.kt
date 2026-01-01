@@ -45,7 +45,7 @@ fun BasicView(contentPadding: PaddingValues) {
             textDisplay = if (calculatedValue % 1 == 0.0) {
                 calculatedValue.toLong().toString()
             } else {
-                calculatedValue.toString()
+                "%.8f".format(calculatedValue).trimEnd('0').trimEnd('.')
             }
 
             currentOperator = ""
