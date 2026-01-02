@@ -111,13 +111,16 @@ fun BasicView(contentPadding: PaddingValues) {
                     ) {
                         rowItems.forEach { item ->
                             val bgColor = when {
-                                item is CalcItem.Icon && item.description == "Rotate" -> MaterialTheme.colorScheme.tertiary
-                                item is CalcItem.Icon -> MaterialTheme.colorScheme.primary
-                                item is CalcItem.Text && item.value == "C" -> MaterialTheme.colorScheme.primary
-                                else -> MaterialTheme.colorScheme.tertiary
+                                item is CalcItem.Text && item.value == "C" -> Color.Transparent
+                                item is CalcItem.Icon -> Color.Transparent
+                                else -> Color.Transparent
                             }
 
-                            val textColor = if (bgColor == MaterialTheme.colorScheme.primary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onTertiary
+                            val textColor = when{
+                                item is CalcItem.Text && item.value == "C" -> DeepPurple400
+                                item is CalcItem.Icon -> DeepPurple400
+                                else -> MaterialTheme.colorScheme.onTertiary
+                            }
 
                             CustomBtn(
                                 modifier = Modifier.weight(1F),
@@ -171,8 +174,15 @@ fun BasicView(contentPadding: PaddingValues) {
                 )
 
                 rightItems.forEach { (item, weight) ->
-                    val bgColor = MaterialTheme.colorScheme.primary
-                    val textColor = Color.White
+                    val bgColor = when {
+                        item is CalcItem.Icon && item.description == "Equal" -> MaterialTheme.colorScheme.primary
+                        else -> Color.Transparent
+                    }
+                    val textColor = when {
+                        item is CalcItem.Icon && item.description == "Equal" -> Color.White
+                        else -> DeepPurple400
+                    }
+
 
                     CustomBtn(
                         item = item,
